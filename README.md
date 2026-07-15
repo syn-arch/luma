@@ -27,6 +27,7 @@ go build -o build/luma.exe ./src
 go build -ldflags="-H windowsgui" -o build/luma-tray.exe ./src
 ```
 
+
 `luma-tray.exe` loads `assets/luma.png` at runtime (path auto-resolved via executable directory).
 
 ---

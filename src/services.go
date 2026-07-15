@@ -69,11 +69,13 @@ func startServices() {
 	fmt.Println("⚡ Starting luma services...")
 
 	// 1. Start Apache Asynchronously
-	apacheExe := filepath.Join(rootDir, "bin", "apache", "bin", "httpd.exe")
+	apacheDir := filepath.Join(rootDir, "bin", "apache")
+	apacheExe := filepath.Join(apacheDir, "bin", "httpd.exe")
 	slashedRootDir := filepath.ToSlash(rootDir)
-	apacheCmd := exec.Command(apacheExe, "-C", fmt.Sprintf("Define ROOT_DIR \"%s\"", slashedRootDir))
+	slashedApacheDir := filepath.ToSlash(apacheDir)
+	apacheCmd := exec.Command(apacheExe, "-d", slashedApacheDir, "-C", fmt.Sprintf("Define ROOT_DIR \"%s\"", slashedRootDir))
 	apacheCmd.SysProcAttr = &syscall.SysProcAttr{
-		CreationFlags: 0x00000201, // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+		CreationFlags: 0x08000200, // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
 	}
 	if err := apacheCmd.Start(); err != nil {
 		fmt.Printf("❌ Failed to start Apache: %v\n", err)
@@ -87,9 +89,11 @@ func startServices() {
 	mysqlMyIni := filepath.Join(rootDir, "bin", "mysql", "current", "my.ini")
 	mysqlDataDir := filepath.Join(rootDir, "bin", "mysql", "current", "data")
 
-	mysqlCmd := exec.Command(mysqlExe, "--defaults-file="+mysqlMyIni, "--datadir="+filepath.ToSlash(mysqlDataDir))
+	// Wrap in cmd /c start /B to suppress console — mysqld.exe allocates own console
+	mysqlCmd := exec.Command("cmd", "/c", "start", "/B", mysqlExe,
+		"--defaults-file="+mysqlMyIni, "--datadir="+filepath.ToSlash(mysqlDataDir))
 	mysqlCmd.SysProcAttr = &syscall.SysProcAttr{
-		CreationFlags: 0x00000201, // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+		CreationFlags: 0x08000200, // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
 	}
 	mysqlCmd.Stderr = io.Discard
 	if err := mysqlCmd.Start(); err != nil {

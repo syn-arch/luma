@@ -1,3 +1,2 @@
-' wscript.exe hosts this — guaranteed no console
 Set shell = CreateObject("WScript.Shell")
-shell.Run "build\luma-tray.exe tray", 0, False
+shell.Run """D:\Dev\sites\_PRODUCT\Luma\build\luma-tray.exe"" tray", 0, False

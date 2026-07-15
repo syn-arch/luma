@@ -19,37 +19,50 @@ func autostartCmd() *cobra.Command {
 	const regName = "Luma"
 
 	var enableCmd = &cobra.Command{
-		Use:   "enable",
-		Short: "Enable autostart on Windows logon",
-		Run: func(cmd *cobra.Command, args []string) {
-			exePath, err := os.Executable()
-			if err != nil {
-				fmt.Println("❌ Error getting executable path:", err)
-				return
-			}
-			root := filepath.Dir(exePath)
-			if filepath.Base(root) == "build" {
-				root = filepath.Dir(root)
-			}
-			vbsPath := filepath.Join(root, "start-luma.vbs")
+    Use:   "enable",
+    Short: "Enable autostart on Windows logon",
+    Run: func(cmd *cobra.Command, args []string) {
+        exePath, err := os.Executable()
+        if err != nil {
+            fmt.Println("❌ Error getting executable path:", err)
+            return
+        }
+        root := filepath.Dir(exePath)
+        if filepath.Base(root) == "build" {
+            root = filepath.Dir(root)
+        }
+        vbsPath := filepath.Join(root, "start-luma.vbs")
 
-			// VBS launches luma tray hidden (windowStyle=0). Tray icon in notification area.
-			// No console window. User controls via tray menu.
-			k, err := registry.OpenKey(registry.CURRENT_USER, regKey, registry.SET_VALUE)
-			if err != nil {
-				fmt.Println("❌ Failed to open registry Run key:", err)
-				return
-			}
-			defer k.Close()
+        // Tentukan path absolut ke luma-tray.exe
+        // Jika luma.exe dijalankan dari root, berarti luma-tray.exe ada di folder "build"
+        trayPath := filepath.Join(root, "build", "luma-tray.exe")
 
-			if err := k.SetStringValue(regName, `"`+vbsPath+`"`); err != nil {
-				fmt.Println("❌ Failed to set registry value:", err)
-				return
-			}
+        // Tulis VBS secara dinamis dengan target path yang absolut + argumen "tray"
+        vbsContent := fmt.Sprintf(`Set shell = CreateObject("WScript.Shell")
+shell.Run """%s"" tray", 0, False
+`, trayPath)
 
-			fmt.Println("✅ Autostart enabled — tray launches silently at login.")
-		},
-	}
+        err = os.WriteFile(vbsPath, []byte(vbsContent), 0644)
+        if err != nil {
+            fmt.Println("❌ Failed to create VBS script:", err)
+            return
+        }
+
+        k, err := registry.OpenKey(registry.CURRENT_USER, regKey, registry.SET_VALUE)
+        if err != nil {
+            fmt.Println("❌ Failed to open registry Run key:", err)
+            return
+        }
+        defer k.Close()
+
+        if err := k.SetStringValue(regName, `"`+vbsPath+`"`); err != nil {
+            fmt.Println("❌ Failed to set registry value:", err)
+            return
+        }
+
+        fmt.Println("✅ Autostart enabled — tray launches silently at login.")
+    },
+}
 
 	var disableCmd = &cobra.Command{
 		Use:   "disable",

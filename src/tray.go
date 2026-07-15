@@ -1,14 +1,18 @@
 package main
 
 import (
-	"os"
+	_ "embed" // Wajib diimport
 	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"github.com/getlantern/systray"
 	"github.com/spf13/cobra"
 )
+
+// Menanamkan file icon langsung ke dalam binary aplikasi.
+// Pastikan file luma.ico berada di dalam folder 'assets' relatif terhadap file main.go ini.
+//go:embed assets/luma.ico
+var iconBytes []byte
 
 func trayCmd() *cobra.Command {
 	return &cobra.Command{
@@ -21,12 +25,7 @@ func trayCmd() *cobra.Command {
 }
 
 func onTrayReady() {
-	exePath, _ := os.Executable()
-	iconDir := filepath.Dir(exePath)
-	if filepath.Base(iconDir) == "build" {
-		iconDir = filepath.Dir(iconDir)
-	}
-	iconBytes, _ := os.ReadFile(filepath.Join(iconDir, "assets", "luma.png"))
+	// Langsung pasang icon dari memory embedded
 	if len(iconBytes) > 0 {
 		systray.SetIcon(iconBytes)
 	}
@@ -88,4 +87,3 @@ func onTrayReady() {
 }
 
 func onTrayExit() {}
-

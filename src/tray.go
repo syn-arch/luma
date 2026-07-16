@@ -4,6 +4,7 @@ import (
 	_ "embed" // Wajib diimport
 	"os/exec"
 	"strings"
+	"time"
 
 	"github.com/getlantern/systray"
 	"github.com/spf13/cobra"
@@ -83,6 +84,14 @@ func onTrayReady() {
 	}()
 
 	startServices()
+	// Poll until MySQL appears in tasklist (up to ~5s)
+	for i := 0; i < 10; i++ {
+		out, _ := exec.Command("tasklist").Output()
+		if strings.Contains(string(out), "mysqld.exe") {
+			break
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
 	refresh()
 }
 

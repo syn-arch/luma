@@ -19,6 +19,19 @@ With near-zero idle RAM usage, `luma` gives you total control of your developmen
 
 Requires Go 1.26+ and gcc (for tray icon support). Build from project root:
 
+### 1. Embed icon into binary (optional)
+
+Makes `.exe` show custom icon in File Explorer. Run once:
+
+```bash
+go install github.com/akavel/rsrc@latest
+rsrc -ico src/assets/luma.ico -o src/luma.syso
+```
+
+Commit `src/luma.syso` — rebuilds keep the icon without re-running `rsrc`.
+
+### 2. Build
+
 ```bash
 # Console binary (CLI commands: start, stop, status, autostart, etc.)
 go build -o build/luma.exe ./src
@@ -27,8 +40,7 @@ go build -o build/luma.exe ./src
 go build -ldflags="-H windowsgui" -o build/luma-tray.exe ./src
 ```
 
-
-`luma-tray.exe` loads `assets/luma.png` at runtime (path auto-resolved via executable directory).
+Tray icon (`src/assets/luma.ico`) is embedded via `//go:embed` — no external file needed at runtime.
 
 ---
 

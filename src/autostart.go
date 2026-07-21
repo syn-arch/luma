@@ -68,7 +68,7 @@ shell.Run """%s"" tray", 0, False
 		Use:   "disable",
 		Short: "Disable autostart on Windows logon",
 		Run: func(cmd *cobra.Command, args []string) {
-			k, err := registry.OpenKey(registry.CURRENT_USER, regKey, registry.SET_VALUE)
+			k, err := registry.OpenKey(registry.CURRENT_USER, regKey, registry.SET_VALUE|registry.QUERY_VALUE)
 			if err != nil {
 				fmt.Println("❌ Failed to open registry Run key:", err)
 				return
